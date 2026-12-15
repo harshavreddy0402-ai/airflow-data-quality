@@ -1,0 +1,4 @@
+event_id,event_time,account_id,amount_usd
+E1,2026-12-12T09:10:00Z,A01,200.00
+E1,2026-12-12T10:12:00Z,A01,-60.50
+E3,invalid,,80.00

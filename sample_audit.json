@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "rows": 3,
+  "errors": [],
+  "latest_event": "2026-12-15T11:00:00+00:00",
+  "source_hash": "96d4c5ecd7dfec6a14416c96177929d8ab5db37052b5aaed89cb32420fea6dc4",
+  "as_of": "2026-12-15T12:00:00+00:00"
+}
