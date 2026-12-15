@@ -1,4 +1,9 @@
 # Automated data quality and publication gate
+
+## Interactive analytics application
+
+Launch the full multi-page workspace with `python3 portal.py`, then open http://127.0.0.1:8770. See [PORTAL.md](PORTAL.md) for setup, data sources, and controls.
+
 Independent AI-assisted portfolio project: a reporting dataset is published only after schema, identity, timestamp, freshness and amount validations pass. Failed batches produce an audit but never replace the last known good snapshot.
 
 ```mermaid
