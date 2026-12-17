@@ -1,5 +1,11 @@
 # Automated data quality and publication gate
- 
+
+## Timestamp review
+
+Open [Timestamp review](http://127.0.0.1:8770/?page=analysis) after starting the portal below.
+Independent 24-hour freshness scenario at 12:00 UTC on 15 December 2026. This diagnostic does not change publication rules. The chart summarizes the snapshot; filters narrow the table and CSV export.
+Run `python3 -m unittest test_decisions test_key_audit` for regression checks.
+
 ## Investigate record quality
 
 Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8770/?page=audit).

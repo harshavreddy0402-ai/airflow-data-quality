@@ -144,6 +144,35 @@ def inspect_keys(rows, keys):
     return issues
 
 
+
+def decision_rows(rows):
+    cutoff = datetime(2026,12,15,12,tzinfo=timezone.utc)
+    for r in rows:
+        try:
+            stamp = datetime.fromisoformat(r["event_time"].replace("Z","+00:00"))
+            # A missing offset is ambiguous; do not silently assume the host timezone.
+            if stamp.tzinfo is None:
+                raise ValueError("No offset")
+            age = (cutoff-stamp).total_seconds()/3600
+            state = "Future" if age < 0 else "Stale" if age > 24 else "Fresh"
+        except (ValueError, AttributeError):
+            age, state = None, "Invalid"
+        yield dict(delivery=r["delivery"], event_id=r["event_id"], event_time=r["event_time"],
+                   state=state, age_hours=round(age,2) if age is not None else None,
+                   exceptions=int(state != "Fresh"))
+
+
+def add_analysis(app):
+    pages = app["pages"]
+    decisions = list(decision_rows(pages["deliveries"]["rows"]))
+    pages["analysis"] = page("Timestamp review",
+        "Independent 24-hour freshness scenario at 12:00 UTC on 15 December 2026. This diagnostic does not change publication rules.", rows=decisions, filters=["delivery"],
+        charts=[chart("exceptions by delivery (up to 15 groups)",
+                      agg(decisions, "delivery", "exceptions"), "number")])
+
+    return app
+
+
 def add_audit(app, source, keys):
     pages = app["pages"]
     dataset = pages[source]
@@ -172,7 +201,7 @@ def add_audit(app, source, keys):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--port",type=int,default=PORT)
     if "configure_args" in globals():configure_args(ap)
-    args=ap.parse_args();app=add_audit(load_project(args), "deliveries", ["delivery","event_id"])
+    args=ap.parse_args();app=add_audit(add_analysis(load_project(args)), "deliveries", ["delivery","event_id"])
     server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(app))
     print(f'{app["name"]}: http://127.0.0.1:{args.port}',flush=True)
     try:server.serve_forever()
